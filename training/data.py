@@ -165,7 +165,7 @@ def convert_dataset_str_to_list(
                 "name": ds_name,
                 "config": dataset_config_names[i],
                 "split": splits[i],
-                "metadata_dataset_name": metadata_dataset_names[i],
+                "metadata_dataset_name": metadata_dataset_names[i] if metadata_dataset_names is not None else None,
                 "samples": dataset_samples[i],
             }
         )
