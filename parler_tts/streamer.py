@@ -54,7 +54,7 @@ class ParlerTTSStreamer(BaseStreamer):
             self.stride = stride
         else:
             hop_length = math.floor(self.audio_encoder.config.sampling_rate / self.audio_encoder.config.frame_rate)
-            self.stride = hop_length * (play_steps - self.decoder.num_codebooks) // 6
+            self.stride = max(0, hop_length * (play_steps - self.decoder.num_codebooks) // 6)
         self.token_cache = None
         self.to_yield = 0
 
@@ -118,8 +118,9 @@ class ParlerTTSStreamer(BaseStreamer):
 
         if self.token_cache.shape[-1] % self.play_steps == 0:
             audio_values = self.apply_delay_pattern_mask(self.token_cache)
-            self.on_finalized_audio(audio_values[self.to_yield : -self.stride])
-            self.to_yield += len(audio_values) - self.to_yield - self.stride
+            end = len(audio_values) - self.stride
+            self.on_finalized_audio(audio_values[self.to_yield : end])
+            self.to_yield = end
 
     def end(self):
         """Flushes any remaining cache and appends the stop symbol."""
